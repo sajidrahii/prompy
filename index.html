@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prompy</title>
+<meta name="description" content="Prompy turns a few guided questions into a structured, professional AI prompt for posters, websites, articles, and more." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <button class="logo" id="logoHome" type="button" aria-label="Back to home">
+    <span class="logo-mark">&gt;_</span>
+    <span class="logo-text">Prompy</span>
+  </button>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="grid-layer"></div>
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-violet"></div>
+  </div>
+
+  <div class="hero-content">
+    <p class="eyebrow">PROMPT ARCHITECT</p>
+    <h1 class="hero-title">Stop typing prompts.<br>Start <span class="accent">assembling</span> them.</h1>
+    <p class="hero-sub">Answer a few guided questions. Prompy compiles your answers into a structured, professional prompt — ready to paste into any AI tool.</p>
+    <button class="btn-primary" id="startBtn">Start building <span aria-hidden="true">→</span></button>
+  </div>
+
+  <div class="hero-teaser" aria-hidden="true">
+    <div class="terminal-chrome">
+      <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+      <span class="terminal-label">prompt.txt</span>
+    </div>
+    <pre class="terminal-body" id="teaserBody"></pre>
+  </div>
+</section>
+
+<!-- ============ CATEGORY PICKER ============ -->
+<section class="picker" id="picker">
+  <div class="section-head">
+    <p class="eyebrow">01 — CHOOSE A CATEGORY</p>
+    <h2>What are you building a prompt for?</h2>
+  </div>
+  <div class="category-grid" id="categoryGrid"></div>
+</section>
+
+<!-- ============ BUILDER ============ -->
+<section class="builder" id="builder" hidden>
+  <div class="builder-head">
+    <button class="btn-back" id="backBtn" type="button">&larr; Back to categories</button>
+    <div class="builder-title">
+      <p class="eyebrow">02 — ANSWER THE QUESTIONS</p>
+      <h2 id="builderCategoryName"></h2>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <p class="progress-label" id="progressLabel"></p>
+  </div>
+
+  <div class="builder-grid">
+    <form class="question-panel" id="questionForm" novalidate></form>
+
+    <aside class="preview-panel">
+      <div class="preview-terminal">
+        <div class="terminal-chrome">
+          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+          <span class="terminal-label">prompt.txt</span>
+        </div>
+        <pre class="terminal-body" id="previewBody"></pre>
+      </div>
+      <button class="btn-primary btn-copy" id="copyBtn" type="button">Copy prompt</button>
+      <p class="copy-hint" id="copyHint"></p>
+    </aside>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <p>Prompy - built for people who'd rather describe what they want than guess how to phrase it.</p>
+  <p>made by Sajid Rahi, Dept. of IoT & Robotics Engineering, UFTB</p>
+</footer>
+
+<script src="templates.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
