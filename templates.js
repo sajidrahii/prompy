@@ -38,25 +38,36 @@ const CATEGORIES = [
     name: "Project / Invention",
     tagline: "Brief an AI on a hardware or software project idea.",
     icon: `<svg viewBox="0 0 48 48" fill="none"><path d="M24 6c-6.6 0-12 5.4-12 12 0 4.6 2.6 8 6 10v5h12v-5c3.4-2 6-5.4 6-10 0-6.6-5.4-12-12-12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20 39h8M21 43h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M24 15v8M20 21l4 2 4-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    
     questions: [
       { id: "title", label: "What's the project title?", short: "PROJECT TITLE", type: "text", required: true },
+
       { id: "idea", label: "Describe the core idea in a sentence or two", short: "CORE IDEA", type: "textarea", required: true,
-        placeholder: "e.g. A wearable that reminds you to sit up straight using a vibration motor and posture sensor" },
-      { id: "projectType", label: "Is this a hardware or software project?", short: "PROJECT TYPE", type: "select", required: true,
-        options: ["Hardware", "Software", "Hybrid (Hardware + Software)"] },
-      { id: "componentsList", label: "List the hardware components you'll need", short: "COMPONENTS", type: "textarea", required: true,
+        placeholder: "e.g. A autonomous rover capable of delivering document in a structured indoor environment..." },
+
+      { id: "projectType", label: "Select the Project Type?", short: "PROJECT TYPE", type: "select", required: true, options: ["Hardware", "Software", "Hybrid (Hardware + Software)"] },
+
+      { id: "componentsList", label: "List the hardware components you'll need", short: "COMPONENTS", 
+        type: "textarea", required: true,
         placeholder: "e.g. Arduino Uno, ultrasonic sensor, 9V battery, servo motor, jumper wires",
         showIf: { field: "projectType", equals: ["Hardware", "Hybrid (Hardware + Software)"] } },
-      { id: "features", label: "What are the key features?", short: "FEATURES", type: "textarea", required: true },
-      { id: "objectives", label: "What are the main objectives or goals?", short: "OBJECTIVES", type: "textarea", required: true },
+
+      { id: "features", label: "What are the key features?", short: "FEATURES", type: "textarea", required: true, placeholder: "Describe your project features one by one \n 1. ... \n 2. ..." },
+
+      { id: "objectives", label: "What are the main objectives or goals?", short: "OBJECTIVES", type: "textarea", required: true, placeholder: "Describe what the project will do..." },
+
       { id: "targetUsers", label: "Who is this project for?", short: "TARGET USERS", type: "text", required: false,
         placeholder: "e.g. university students, small warehouse operators" },
-      { id: "techStack", label: "Any specific technologies, languages, or platforms to use?", short: "TECH / PLATFORM", type: "text", required: false,
+
+      { id: "techStack", label: "Any specific technologies, languages, or platforms to use?", short: "TECH / PLATFORM / TOOLS", type: "text", required: false,
         placeholder: "e.g. Python, React Native, Raspberry Pi, ESP32" },
+
       { id: "constraints", label: "Any constraints or requirements? (budget, timeline, size)", short: "CONSTRAINTS", type: "textarea", required: false },
+
       { id: "focus", label: "What should the output focus on?", short: "OUTPUT FOCUS", type: "select", required: false,
         options: ["Full project plan", "Technical specification", "Pitch / proposal for stakeholders", "Step-by-step build guide"] },
     ],
+
     template(a) {
       const type = raw(a, "projectType");
       const includesHardware = type === "Hardware" || type === "Hybrid (Hardware + Software)";
@@ -67,7 +78,7 @@ const CATEGORIES = [
       const focusLine = raw(a, "focus")
         ? `Produce this as a **${raw(a, "focus").toLowerCase()}**.`
         : "Produce this as a clear, structured project brief.";
-      return `Act as an experienced project consultant and help develop the following **${disp(a, "project", "projectType", true)} project**.
+      return `Act as an experienced project consultant and help developing the following **${disp(a, "project", "projectType", true)} project**.
 
 **PROJECT TITLE:**
 "${disp(a, "project", "title")}"
@@ -82,7 +93,7 @@ ${disp(a, "project", "objectives")}
 ${disp(a, "project", "features")}${componentsBlock}${targetBlock}${techBlock}${constraintsBlock}
 
 **OUTPUT:**
-${focusLine} Structure the response with clear headings, keep the language precise and professional, and flag any technical risks, missing requirements, or open questions you notice.
+${focusLine} Structure the response with clear headings, keep the language precise and professional, and flag any technical risks, missing requirements, or open questions you notice. Provide proper System Design Architecure and required Diagrams for every implementation section.
 
 Avoid vague generalities, unexplained jargon, and padding — every section should give concrete, actionable detail.`;
     },
