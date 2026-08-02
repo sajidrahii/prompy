@@ -31,7 +31,65 @@ function disp(answers, catId, fieldId, lower) {
 const CATEGORIES = [
 
   /* ---------------------------------------------------------- */
-  /* 1. POSTER / SOCIAL GRAPHIC                                  */
+  /* 1. PROJECT                                                   */
+  /* ---------------------------------------------------------- */
+  {
+    id: "project",
+    name: "Project / Invention",
+    tagline: "Brief an AI on a hardware or software project idea.",
+    icon: `<svg viewBox="0 0 48 48" fill="none"><path d="M24 6c-6.6 0-12 5.4-12 12 0 4.6 2.6 8 6 10v5h12v-5c3.4-2 6-5.4 6-10 0-6.6-5.4-12-12-12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20 39h8M21 43h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M24 15v8M20 21l4 2 4-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    questions: [
+      { id: "title", label: "What's the project title?", short: "PROJECT TITLE", type: "text", required: true },
+      { id: "idea", label: "Describe the core idea in a sentence or two", short: "CORE IDEA", type: "textarea", required: true,
+        placeholder: "e.g. A wearable that reminds you to sit up straight using a vibration motor and posture sensor" },
+      { id: "projectType", label: "Is this a hardware or software project?", short: "PROJECT TYPE", type: "select", required: true,
+        options: ["Hardware", "Software", "Hybrid (Hardware + Software)"] },
+      { id: "componentsList", label: "List the hardware components you'll need", short: "COMPONENTS", type: "textarea", required: true,
+        placeholder: "e.g. Arduino Uno, ultrasonic sensor, 9V battery, servo motor, jumper wires",
+        showIf: { field: "projectType", equals: ["Hardware", "Hybrid (Hardware + Software)"] } },
+      { id: "features", label: "What are the key features?", short: "FEATURES", type: "textarea", required: true },
+      { id: "objectives", label: "What are the main objectives or goals?", short: "OBJECTIVES", type: "textarea", required: true },
+      { id: "targetUsers", label: "Who is this project for?", short: "TARGET USERS", type: "text", required: false,
+        placeholder: "e.g. university students, small warehouse operators" },
+      { id: "techStack", label: "Any specific technologies, languages, or platforms to use?", short: "TECH / PLATFORM", type: "text", required: false,
+        placeholder: "e.g. Python, React Native, Raspberry Pi, ESP32" },
+      { id: "constraints", label: "Any constraints or requirements? (budget, timeline, size)", short: "CONSTRAINTS", type: "textarea", required: false },
+      { id: "focus", label: "What should the output focus on?", short: "OUTPUT FOCUS", type: "select", required: false,
+        options: ["Full project plan", "Technical specification", "Pitch / proposal for stakeholders", "Step-by-step build guide"] },
+    ],
+    template(a) {
+      const type = raw(a, "projectType");
+      const includesHardware = type === "Hardware" || type === "Hybrid (Hardware + Software)";
+      const componentsBlock = includesHardware ? `\n\n**COMPONENTS:**\n${disp(a, "project", "componentsList")}` : "";
+      const targetBlock = raw(a, "targetUsers") ? `\n\n**TARGET USERS:**\n${raw(a, "targetUsers")}` : "";
+      const techBlock = raw(a, "techStack") ? `\n\n**TECHNOLOGY / PLATFORM:**\n${raw(a, "techStack")}` : "";
+      const constraintsBlock = raw(a, "constraints") ? `\n\n**CONSTRAINTS:**\n${raw(a, "constraints")}` : "";
+      const focusLine = raw(a, "focus")
+        ? `Produce this as a **${raw(a, "focus").toLowerCase()}**.`
+        : "Produce this as a clear, structured project brief.";
+      return `Act as an experienced project consultant and help develop the following **${disp(a, "project", "projectType", true)} project**.
+
+**PROJECT TITLE:**
+"${disp(a, "project", "title")}"
+
+**CORE IDEA:**
+${disp(a, "project", "idea")}
+
+**OBJECTIVES:**
+${disp(a, "project", "objectives")}
+
+**KEY FEATURES:**
+${disp(a, "project", "features")}${componentsBlock}${targetBlock}${techBlock}${constraintsBlock}
+
+**OUTPUT:**
+${focusLine} Structure the response with clear headings, keep the language precise and professional, and flag any technical risks, missing requirements, or open questions you notice.
+
+Avoid vague generalities, unexplained jargon, and padding — every section should give concrete, actionable detail.`;
+    },
+  },
+
+  /* ---------------------------------------------------------- */
+  /* 2. POSTER / SOCIAL GRAPHIC                                  */
   /* ---------------------------------------------------------- */
   {
     id: "poster",
@@ -39,63 +97,26 @@ const CATEGORIES = [
     tagline: "Brief an AI image generator or designer, panel by panel.",
     icon: `<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="6" width="34" height="36" rx="2" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="17" r="3.5" stroke="currentColor" stroke-width="2"/><path d="M11 34l8-9 6 6 5-7 7 10" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
     questions: [
-      { 
-        id: "pageOrBrand", label: "What page, brand, or business is this for?", short: "BRAND", type: "text", placeholder: "e.g. IoT & Robotics Engineering", required: true 
-      },
-
-      { 
-        id: "focusTopic", label: "What's the poster's main focus or topic?", short: "TOPIC", type: "text", placeholder: "e.g. Prompt Engineering", required: true 
-      },
-
-      { 
-        id: "title", label: "What's the title text?", short: "TITLE", type: "text", placeholder: "e.g. Master the Art of AI Prompts", required: true 
-      },
-
-      { 
-        id: "subtitle", label: "What's the subtitle text?", short: "SUBTITLE", type: "text", placeholder: "e.g. From idea to intelligence", required: false 
-      },
-
-      { 
-        id: "theme", label: "What visual theme fits best?", short: "THEME", type: "select", required: true, allowCustom: true,
-        options: ["Futuristic AI & robotics", "Minimalist & clean", "Vintage & retro", "Nature & organic", "Corporate & professional", "Bold street / urban"] 
-      },
-
-      { 
-        id: "visualConcept", label: "Describe the main visual concept or scene", short: "VISUAL CONCEPT", type: "textarea", required: false,
-        placeholder: "e.g. A glowing AI brain responding to a stream of floating text commands" 
-      },
-
-      { 
-        id: "colorPalette", label: "Pick a color palette", short: "COLOR PALETTE", type: "select", required: true, allowCustom: true,
-        options: ["Electric blue, cyan & purple neon", "Warm sunset orange & pink", "Monochrome black & white", "Soft pastels", "Earthy greens & browns", "Gold & deep red luxury"] 
-      },
-
-      { 
-        id: "platform", label: "Where will this be posted?", short: "PLATFORM", type: "select", required: true,
-        options: ["Facebook Post", "Instagram Post", "Instagram Story / Reel", "YouTube Thumbnail", "LinkedIn Post", "Print Flyer / Poster"] 
-      },
-
-      { 
-        id: "ratio", label: "What aspect ratio do you need?", short: "RATIO", type: "select", required: true,
-        options: ["1:1 Square", "4:5 Portrait", "9:16 Vertical / Story", "16:9 Landscape", "3:4 Portrait"] 
-      },
-
-      { 
-        id: "mood", label: "What mood and lighting?", short: "MOOD", type: "select", required: false,
-        options: ["Cinematic & dramatic", "Bright & energetic", "Soft & elegant", "Dark & mysterious"] 
-      },
-
-      { 
-        id: "extras", label: "Anything specific to include? (logo, tagline, icons)", short: "EXTRAS", type: "textarea", required: false 
-      },
-
-      { 
-        id: "avoid", label: "Anything to avoid?", short: "AVOID", type: "textarea", required: false,
-        placeholder: "excessive text, clutter, distorted typography, random logos, low-quality elements" 
-      },
-
+      { id: "pageOrBrand", label: "What page, brand, or business is this for?", short: "BRAND", type: "text", placeholder: "e.g. Master @ Prompt", required: true },
+      { id: "focusTopic", label: "What's the poster's main focus or topic?", short: "TOPIC", type: "text", placeholder: "e.g. Prompt Engineering", required: true },
+      { id: "title", label: "What's the title text?", short: "TITLE", type: "text", placeholder: "e.g. Master the Art of AI Prompts", required: true },
+      { id: "subtitle", label: "What's the subtitle text?", short: "SUBTITLE", type: "text", placeholder: "e.g. From idea to intelligence", required: false },
+      { id: "theme", label: "What visual theme fits best?", short: "THEME", type: "select", required: true, allowCustom: true,
+        options: ["Futuristic AI & robotics", "Minimalist & clean", "Vintage & retro", "Nature & organic", "Corporate & professional", "Bold street / urban"] },
+      { id: "visualConcept", label: "Describe the main visual concept or scene", short: "VISUAL CONCEPT", type: "textarea", required: true,
+        placeholder: "e.g. A glowing AI brain responding to a stream of floating text commands" },
+      { id: "colorPalette", label: "Pick a color palette", short: "COLOR PALETTE", type: "select", required: true, allowCustom: true,
+        options: ["Electric blue, cyan & purple neon", "Warm sunset orange & pink", "Monochrome black & white", "Soft pastels", "Earthy greens & browns", "Gold & deep red luxury"] },
+      { id: "platform", label: "Where will this be posted?", short: "PLATFORM", type: "select", required: true,
+        options: ["Facebook Post", "Instagram Post", "Instagram Story / Reel", "YouTube Thumbnail", "LinkedIn Post", "Print Flyer / Poster"] },
+      { id: "ratio", label: "What aspect ratio do you need?", short: "RATIO", type: "select", required: true,
+        options: ["1:1 Square", "4:5 Portrait", "9:16 Vertical / Story", "16:9 Landscape", "3:4 Portrait"] },
+      { id: "mood", label: "What mood and lighting?", short: "MOOD", type: "select", required: false,
+        options: ["Cinematic & dramatic", "Bright & energetic", "Soft & elegant", "Dark & mysterious"] },
+      { id: "extras", label: "Anything specific to include? (logo, tagline, icons)", short: "EXTRAS", type: "textarea", required: false },
+      { id: "avoid", label: "Anything to avoid?", short: "AVOID", type: "textarea", required: false,
+        placeholder: "excessive text, clutter, distorted typography, random logos, low-quality elements" },
     ],
-    
     template(a) {
       const brandDisplay = disp(a, "poster", "pageOrBrand");
       const subtitleBlock = raw(a, "subtitle") ? `\n\n**SUBTITLE:**\n"${raw(a, "subtitle")}"` : "";
@@ -131,7 +152,7 @@ Avoid ${avoid}.`;
   },
 
   /* ---------------------------------------------------------- */
-  /* 2. WEBSITE                                                   */
+  /* 3. WEBSITE                                                   */
   /* ---------------------------------------------------------- */
   {
     id: "website",
@@ -188,7 +209,7 @@ Avoid cluttered layouts, inconsistent spacing, low-contrast text, and generic st
   },
 
   /* ---------------------------------------------------------- */
-  /* 3. ARTICLE                                                   */
+  /* 4. ARTICLE                                                   */
   /* ---------------------------------------------------------- */
   {
     id: "article",

@@ -8,6 +8,7 @@
      ------------------------------------------------------------ */
   const answersStore = {}; // { [categoryId]: { [questionId]: value } }
   let currentCategory = null;
+  const SESSION_KEY = "prompy:activeCategory"; // remembers WHICH screen you're on, never the answers
 
   const getAnswer = (catId, qId) => (answersStore[catId] && answersStore[catId][qId]) || "";
   const setAnswer = (catId, qId, value) => {
@@ -19,6 +20,7 @@
      DOM refs
      ------------------------------------------------------------ */
   const categoryGrid = document.getElementById("categoryGrid");
+  const hero = document.getElementById("hero");
   const picker = document.getElementById("picker");
   const builder = document.getElementById("builder");
   const questionForm = document.getElementById("questionForm");
@@ -48,6 +50,15 @@
     return withPlaceholders + '<span class="cursor" aria-hidden="true"></span>';
   }
 
+  /* A question can declare `showIf: { field: 'otherId', equals: 'X' }`
+     (or `equals: ['X','Y']`) to only appear once another field matches. */
+  function isApplicable(q, answers) {
+    if (!q.showIf) return true;
+    const val = answers[q.showIf.field];
+    const target = q.showIf.equals;
+    return Array.isArray(target) ? target.includes(val) : val === target;
+  }
+
   /* ------------------------------------------------------------
      Category grid (picker)
      ------------------------------------------------------------ */
@@ -67,10 +78,25 @@
     });
   }
 
+  /* Wrapped in try/catch: sessionStorage can throw in some privacy
+     modes / sandboxed contexts, and losing this is a minor UX detail,
+     not something that should break the app. */
+  function saveSession(catId) {
+    try { sessionStorage.setItem(SESSION_KEY, catId); } catch (e) {}
+  }
+  function clearSession() {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+  function readSession() {
+    try { return sessionStorage.getItem(SESSION_KEY); } catch (e) { return null; }
+  }
+
   /* ------------------------------------------------------------
      Open a category -> build the question form
+     `instant` skips the scroll animation — used when restoring
+     after a reload, so the page doesn't visibly animate on load.
      ------------------------------------------------------------ */
-  function openCategory(catId) {
+  function openCategory(catId, { instant } = {}) {
     const cat = CATEGORIES.find((c) => c.id === catId);
     if (!cat) return;
     currentCategory = cat;
@@ -80,17 +106,21 @@
     renderQuestionForm(cat);
     updatePreviewAndProgress(cat);
 
+    hero.hidden = true;
     picker.hidden = true;
     builder.hidden = false;
     copyHint.textContent = "";
     copyHint.className = "copy-hint";
-    builder.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    saveSession(cat.id);
+    builder.scrollIntoView({ behavior: instant || reduceMotion ? "auto" : "smooth", block: "start" });
   }
 
   function closeCategory() {
+    hero.hidden = false;
     builder.hidden = true;
     picker.hidden = false;
     currentCategory = null;
+    clearSession();
     document.getElementById("picker").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   }
 
@@ -120,7 +150,7 @@
         input.addEventListener("input", (e) => {
           setAnswer(cat.id, q.id, e.target.value);
           clearMissing(wrapper, e.target.value);
-          updatePreviewAndProgress(cat);
+          onAnswerChange(cat);
         });
         wrapper.appendChild(input);
       } else if (q.type === "textarea") {
@@ -132,7 +162,7 @@
         ta.addEventListener("input", (e) => {
           setAnswer(cat.id, q.id, e.target.value);
           clearMissing(wrapper, e.target.value);
-          updatePreviewAndProgress(cat);
+          onAnswerChange(cat);
         });
         wrapper.appendChild(ta);
       } else if (q.type === "select") {
@@ -141,10 +171,33 @@
 
       questionForm.appendChild(wrapper);
     });
+
+    updateConditionalVisibility(cat);
+  }
+
+  /* Show/hide any field whose showIf condition isn't currently met.
+     Values are kept in memory even while hidden, so toggling back
+     and forth (e.g. Hardware -> Software -> Hardware) doesn't lose
+     what the user already typed. */
+  function updateConditionalVisibility(cat) {
+    const answers = answersStore[cat.id] || {};
+    cat.questions.forEach((q) => {
+      if (!q.showIf) return;
+      const wrapper = questionForm.querySelector(`[data-qid="${q.id}"]`);
+      if (wrapper) wrapper.style.display = isApplicable(q, answers) ? "" : "none";
+    });
   }
 
   function clearMissing(wrapper, value) {
     if (value && value.trim() !== "") wrapper.classList.remove("missing");
+  }
+
+  /* Call this after any answer changes: re-evaluates which
+     conditional fields should be visible, then refreshes the
+     live preview and progress bar. */
+  function onAnswerChange(cat) {
+    updateConditionalVisibility(cat);
+    updatePreviewAndProgress(cat);
   }
 
   function buildChipGroup(wrapper, cat, q) {
@@ -167,7 +220,7 @@
         chip.classList.add("selected");
         if (customInput) customInput.style.display = "none";
         wrapper.classList.remove("missing");
-        updatePreviewAndProgress(cat);
+        onAnswerChange(cat);
       });
       chips.push(chip);
       chipGroup.appendChild(chip);
@@ -196,7 +249,7 @@
       customInput.addEventListener("input", (e) => {
         setAnswer(cat.id, q.id, e.target.value);
         clearMissing(wrapper, e.target.value);
-        updatePreviewAndProgress(cat);
+        onAnswerChange(cat);
       });
       wrapper.appendChild(customInput);
 
@@ -206,7 +259,7 @@
         customInput.style.display = "block";
         customInput.focus();
         setAnswer(cat.id, q.id, customInput.value);
-        updatePreviewAndProgress(cat);
+        onAnswerChange(cat);
       });
     }
   }
@@ -219,7 +272,7 @@
     const text = cat.template(answers);
     previewBody.innerHTML = formatPreviewHTML(text);
 
-    const required = cat.questions.filter((q) => q.required);
+    const required = cat.questions.filter((q) => q.required && isApplicable(q, answers));
     const filled = required.filter((q) => answers[q.id] && String(answers[q.id]).trim() !== "");
     const pct = required.length ? (filled.length / required.length) * 100 : 100;
     progressFill.style.width = pct + "%";
@@ -234,7 +287,7 @@
     const cat = currentCategory;
     const answers = answersStore[cat.id] || {};
     const missing = cat.questions.filter(
-      (q) => q.required && (!answers[q.id] || String(answers[q.id]).trim() === "")
+      (q) => q.required && isApplicable(q, answers) && (!answers[q.id] || String(answers[q.id]).trim() === "")
     );
 
     if (missing.length) {
@@ -324,4 +377,17 @@
 
   renderCategoryGrid();
   initTeaser();
+
+  /* If the user reloads while in the builder, put them back on the
+     same category screen — but with a clean form, since answers are
+     never persisted, only the fact that they were "in" that category. */
+  const savedCategoryId = readSession();
+  if (savedCategoryId) {
+    if (CATEGORIES.some((c) => c.id === savedCategoryId)) {
+      openCategory(savedCategoryId, { instant: true });
+    } else {
+      clearSession(); // stale id from a category that no longer exists
+    }
+  }
 })();
+
