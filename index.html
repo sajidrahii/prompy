@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css" /> 
 </head>
 <body>
  
@@ -31,14 +31,16 @@
 
   <div class="hero-content">
     <p class="eyebrow">PROMPT ARCHITECT</p>
-    <h1 class="hero-title">Stop typing prompts.<br>Start <span class="accent">assembling</span> them.</h1>
+    <h1 class="hero-title">Stop typing prompts<br>Start <span class="accent">assembling</span> them</h1>
     <p class="hero-sub">Answer a few guided questions. Prompy compiles your answers into a structured, professional prompt — ready to paste into any AI tool.</p>
     <button class="btn-primary" id="startBtn">Start building <span aria-hidden="true">→</span></button>
   </div> 
 
   <div class="hero-teaser" aria-hidden="true">
     <div class="terminal-chrome">
-      <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
       <span class="terminal-label">prompt.txt</span>
     </div>
     <pre class="terminal-body" id="teaserBody"></pre>
@@ -87,7 +89,7 @@
 
 <footer class="site-footer">
   <p>Prompy - built for people who'd rather describe what they want than guess how to phrase it.</p>
-  <p>made by Sajid Rahi, Dept. of IoT & Robotics Engineering, UFTB</p>
+  <p>made by <span id="author"> Sajid (Ahmed) Rahi, Dept. of IoT & Robotics Engineering, UFTB </span></p>
 </footer>
 
 <script src="templates.js"></script>

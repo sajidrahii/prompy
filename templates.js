@@ -42,15 +42,28 @@ const CATEGORIES = [
     questions: [
       { id: "title", label: "What's the project title?", short: "PROJECT TITLE", type: "text", required: true },
 
-      { id: "idea", label: "Describe the core idea in a sentence or two", short: "CORE IDEA", type: "textarea", required: true,
+      { id: "idea", label: "Describe the core idea of the project.", short: "CORE IDEA", type: "textarea", required: true,
         placeholder: "e.g. A autonomous rover capable of delivering document in a structured indoor environment..." },
 
-      { id: "projectType", label: "Select the Project Type?", short: "PROJECT TYPE", type: "select", required: true, options: ["Hardware", "Software", "Hybrid (Hardware + Software)"] },
+      { id: "projectType", label: "Select the Project Type?", short: "PROJECT TYPE", type: "select", required: true, 
+        options: [
+          "Hardware", 
+          "Software", 
+          "Hybrid (Hardware + Software)"
+        ] 
+      },
 
       { id: "componentsList", label: "List the hardware components you'll need", short: "COMPONENTS", 
         type: "textarea", required: true,
         placeholder: "e.g. Arduino Uno, ultrasonic sensor, 9V battery, servo motor, jumper wires",
-        showIf: { field: "projectType", equals: ["Hardware", "Hybrid (Hardware + Software)"] } },
+        showIf: { 
+          field: "projectType", 
+          equals: [
+            "Hardware", 
+            "Hybrid (Hardware + Software)"
+          ] 
+        } 
+      },
 
       { id: "features", label: "What are the key features?", short: "FEATURES", type: "textarea", required: true, placeholder: "Describe your project features one by one \n 1. ... \n 2. ..." },
 
@@ -59,8 +72,7 @@ const CATEGORIES = [
       { id: "targetUsers", label: "Who is this project for?", short: "TARGET USERS", type: "text", required: false,
         placeholder: "e.g. university students, small warehouse operators" },
 
-      { id: "techStack", label: "Any specific technologies, languages, or platforms to use?", short: "TECH / PLATFORM / TOOLS", type: "text", required: false,
-        placeholder: "e.g. Python, React Native, Raspberry Pi, ESP32" },
+      { id: "techStack", label: "Any specific technologies, languages, or platforms to use?", short: "TECH / PLATFORM / TOOLS", type: "text", required: false, placeholder: "e.g. Python, React Native, Raspberry Pi, ESP32" },
 
       { id: "constraints", label: "Any constraints or requirements? (budget, timeline, size)", short: "CONSTRAINTS", type: "textarea", required: false },
 
@@ -78,6 +90,7 @@ const CATEGORIES = [
       const focusLine = raw(a, "focus")
         ? `Produce this as a **${raw(a, "focus").toLowerCase()}**.`
         : "Produce this as a clear, structured project brief.";
+        
       return `Act as an experienced project consultant and help developing the following **${disp(a, "project", "projectType", true)} project**.
 
 **PROJECT TITLE:**

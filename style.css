@@ -30,10 +30,16 @@
 }
 
 * { box-sizing: border-box; }
+
 html { scroll-behavior: smooth; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  *, *::before, *::after { 
+    animation-duration: 0.001ms !important; 
+    animation-iteration-count: 1 !important; 
+    transition-duration: 0.001ms !important; 
+  }
 }
 
 body {
@@ -76,12 +82,14 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; letter-spacing: -0.01e
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
+
 .logo {
   display: flex; align-items: center; gap: 0.55rem;
   font-family: var(--font-display); font-weight: 700; font-size: 1.15rem;
   background: none; border: none; color: var(--text); cursor: pointer; padding: 0;
   font-family: var(--font-display);
 }
+
 .logo-mark {
   font-family: var(--font-mono);
   font-weight: 500;
@@ -363,6 +371,10 @@ h1, h2, h3 { font-family: var(--font-display); margin: 0; letter-spacing: -0.01e
   text-align: center;
 }
 .site-footer p { margin: 0; color: var(--dim); font-size: 0.85rem; }
+
+#author{
+  color: var(--violet);
+}
 
 /* ==========================================================
    Responsive

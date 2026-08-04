@@ -1,3 +1,13 @@
+/* This is the beginning of an Immediately Invoked Function Expression (IIFE) configured to run in Strict Mode. It is a standard JavaScript pattern used to write clean, secure, and isolated code.
+
+What it is: A function that runs automatically the exact moment the browser or server reads it.
+
+Purpose: It creates a private scope. Any variables or functions you create inside this wrapper cannot be seen or messed with by other scripts on your website.
+
+Benefit: It prevents "global scope pollution," meaning your variable names won't accidentally clash with external libraries (like jQuery or analytics scripts).
+
+*/
+
 (function () {
   "use strict";
 
@@ -23,7 +33,7 @@
   const hero = document.getElementById("hero");
   const picker = document.getElementById("picker");
   const builder = document.getElementById("builder");
-  const questionForm = document.getElementById("questionForm");
+  const questionForm = document.getElementById("questionForm"); 
   const builderCategoryName = document.getElementById("builderCategoryName");
   const previewBody = document.getElementById("previewBody");
   const progressFill = document.getElementById("progressFill");
@@ -39,15 +49,21 @@
      ------------------------------------------------------------ */
   function escapeHtml(str) {
     return str
-      .replace(/&/g, "&amp;")
+      .replace(/&/g, "&amp;") /* Finds all ampersands (&) and changes them to &amp */
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
+
+      /* If a user types <div>, it becomes &lt;div&gt;. The browser will safely display the word <div> as text instead of running it as actual HTML code. */
   }
 
   function formatPreviewHTML(text) {
     const escaped = escapeHtml(text);
-    const withPlaceholders = escaped.replace(/\u27E6([^\u27E7]*)\u27E7/g, '<span class="ph">$1</span>');
-    return withPlaceholders + '<span class="cursor" aria-hidden="true"></span>';
+
+    const withPlaceholders = escaped.replace(/\u27E6([^\u27E7]*)\u27E7/g, '<span class="ph">$1</span>');  /*  Looks for text wrapped inside mathematical white brackets: ⟦ (\u27E6) and ⟧ (\u27E7). */
+
+    /* <span class="ph">$1</span>: Replaces those brackets and wraps the text inside them ($1) with a styling tag for placeholders (ph). */
+
+    return withPlaceholders + '<span class="cursor" aria-hidden="true"></span>'; /*  Adds an empty tag at the very end of the text to simulate a blinking text cursor. aria-hidden="true" hides this visual cursor from screen readers. */
   }
 
   /* A question can declare `showIf: { field: 'otherId', equals: 'X' }`
@@ -84,9 +100,11 @@
   function saveSession(catId) {
     try { sessionStorage.setItem(SESSION_KEY, catId); } catch (e) {}
   }
+
   function clearSession() {
     try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
   }
+
   function readSession() {
     try { return sessionStorage.getItem(SESSION_KEY); } catch (e) { return null; }
   }
@@ -109,6 +127,7 @@
     hero.hidden = true;
     picker.hidden = true;
     builder.hidden = false;
+
     copyHint.textContent = "";
     copyHint.className = "copy-hint";
     saveSession(cat.id);
